@@ -1,12 +1,38 @@
-import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import 'react-native-gesture-handler';
+import React, { useState } from 'react';
+import { StyleSheet, View, StatusBar } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import HomeScreen from './src/screens/HomeScreen';
+import ViewerScreen from './src/screens/ViewerScreen';
 
 export default function App() {
+  const [currentScreen, setCurrentScreen] = useState('home');
+  const [selectedFile, setSelectedFile] = useState(null);
+
+  const navigateToViewer = (fileData) => {
+    setSelectedFile(fileData);
+    setCurrentScreen('viewer');
+  };
+
+  const navigateToHome = () => {
+    setCurrentScreen('home');
+    setSelectedFile(null);
+  };
+
   return (
-    <View style={styles.container}>
-      <Text>Open up App.js to start working on your app!</Text>
-      <StatusBar style="auto" />
-    </View>
+    <GestureHandlerRootView style={styles.container}>
+      <StatusBar barStyle="dark-content" />
+      <View style={styles.container}>
+        {currentScreen === 'home' ? (
+          <HomeScreen onFileSelected={navigateToViewer} />
+        ) : (
+          <ViewerScreen 
+            fileData={selectedFile} 
+            onBack={navigateToHome} 
+          />
+        )}
+      </View>
+    </GestureHandlerRootView>
   );
 }
 
@@ -14,7 +40,5 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
   },
 });
